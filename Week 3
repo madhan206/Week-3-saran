@@ -1,0 +1,32 @@
+# ai_chat_huggingface.py
+
+import requests
+
+# ---------- CONFIGURATION ----------
+API_URL = "https://api-inference.huggingface.co/models/facebook/blenderbot-400M-distill"
+API_TOKEN = "your_huggingface_api_key_here"   # <-- Replace with your actual API key
+HEADERS = {"Authorization": f"Bearer {API_TOKEN}"}
+
+# ---------- FUNCTION TO QUERY MODEL ----------
+def query_huggingface(payload):
+    response = requests.post(API_URL, headers=HEADERS, json=payload)
+    if response.status_code != 200:
+        return f"Error {response.status_code}: {response.text}"
+    data = response.json()
+    return data[0]["generated_text"]
+
+# ---------- MAIN CHAT LOOP ----------
+def chat():
+    print("🤖 AI Chatbot (Hugging Face) - Type 'quit' to exit\n")
+    while True:
+        user_input = input("You: ")
+        if user_input.lower() in ["quit", "exit", "bye"]:
+            print("Chatbot: Goodbye! 👋")
+            break
+        payload = {"inputs": user_input}
+        reply = query_huggingface(payload)
+        print(f"Chatbot: {reply}\n")
+
+# ---------- ENTRY POINT ----------
+if __name__ == "__main__":
+    chat()
